@@ -1,0 +1,32 @@
+[0.748s] Invoking command in '/home/relvixx/Autonomous Vision-Based Target Tracking/src/visual_target_tracking': PYTHONPATH=/home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/visual_target_tracking build --build-base /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build install --record /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/install.log --install-scripts $base/lib/visual_target_tracking --single-version-externally-managed install_data
+[0.964s] running egg_info
+[0.981s] writing ../../build/visual_target_tracking/visual_target_tracking.egg-info/PKG-INFO
+[0.981s] writing dependency_links to ../../build/visual_target_tracking/visual_target_tracking.egg-info/dependency_links.txt
+[0.981s] writing entry points to ../../build/visual_target_tracking/visual_target_tracking.egg-info/entry_points.txt
+[0.981s] writing requirements to ../../build/visual_target_tracking/visual_target_tracking.egg-info/requires.txt
+[0.981s] writing top-level names to ../../build/visual_target_tracking/visual_target_tracking.egg-info/top_level.txt
+[1.014s] reading manifest file '../../build/visual_target_tracking/visual_target_tracking.egg-info/SOURCES.txt'
+[1.014s] adding license file 'LICENSE'
+[1.015s] writing manifest file '../../build/visual_target_tracking/visual_target_tracking.egg-info/SOURCES.txt'
+[1.015s] running build
+[1.015s] running build_py
+[1.015s] creating /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build
+[1.015s] creating /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build/lib
+[1.015s] creating /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build/lib/visual_target_tracking
+[1.015s] copying visual_target_tracking/__init__.py -> /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build/lib/visual_target_tracking
+[1.015s] copying visual_target_tracking/target_publisher.py -> /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build/lib/visual_target_tracking
+[1.015s] running install
+[1.020s] running install_lib
+[1.037s] creating /home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking
+[1.037s] copying /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build/lib/visual_target_tracking/__init__.py -> /home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking
+[1.037s] copying /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build/lib/visual_target_tracking/target_publisher.py -> /home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking
+[1.037s] byte-compiling /home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking/__init__.py to __init__.cpython-312.pyc
+[1.037s] byte-compiling /home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking/target_publisher.py to target_publisher.cpython-312.pyc
+[1.038s] running install_data
+[1.038s] running install_egg_info
+[1.055s] removing '/home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking-0.0.0-py3.12.egg-info' (and everything under it)
+[1.056s] Copying ../../build/visual_target_tracking/visual_target_tracking.egg-info to /home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking-0.0.0-py3.12.egg-info
+[1.056s] running install_scripts
+[1.170s] Installing target_publisher script to /home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/visual_target_tracking
+[1.171s] writing list of installed files to '/home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/install.log'
+[1.196s] Invoked command in '/home/relvixx/Autonomous Vision-Based Target Tracking/src/visual_target_tracking' returned '0': PYTHONPATH=/home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/relvixx/Autonomous Vision-Based Target Tracking/install/visual_target_tracking/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/visual_target_tracking build --build-base /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/build install --record /home/relvixx/Autonomous Vision-Based Target Tracking/build/visual_target_tracking/install.log --install-scripts $base/lib/visual_target_tracking --single-version-externally-managed install_data
