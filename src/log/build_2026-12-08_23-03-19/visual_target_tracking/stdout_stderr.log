@@ -1,0 +1,22 @@
+running egg_info
+creating ../build/visual_target_tracking/visual_target_tracking.egg-info
+writing ../build/visual_target_tracking/visual_target_tracking.egg-info/PKG-INFO
+writing dependency_links to ../build/visual_target_tracking/visual_target_tracking.egg-info/dependency_links.txt
+writing requirements to ../build/visual_target_tracking/visual_target_tracking.egg-info/requires.txt
+writing top-level names to ../build/visual_target_tracking/visual_target_tracking.egg-info/top_level.txt
+writing manifest file '../build/visual_target_tracking/visual_target_tracking.egg-info/SOURCES.txt'
+reading manifest file '../build/visual_target_tracking/visual_target_tracking.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../build/visual_target_tracking/visual_target_tracking.egg-info/SOURCES.txt'
+running build
+running install
+running install_data
+creating /home/relvixx/Autonomous Vision-Based Target Tracking/src/install/visual_target_tracking/share/ament_index
+creating /home/relvixx/Autonomous Vision-Based Target Tracking/src/install/visual_target_tracking/share/ament_index/resource_index
+creating /home/relvixx/Autonomous Vision-Based Target Tracking/src/install/visual_target_tracking/share/ament_index/resource_index/packages
+copying resource/visual_target_tracking -> /home/relvixx/Autonomous Vision-Based Target Tracking/src/install/visual_target_tracking/share/ament_index/resource_index/packages
+copying package.xml -> /home/relvixx/Autonomous Vision-Based Target Tracking/src/install/visual_target_tracking/share/visual_target_tracking
+running install_egg_info
+Copying ../build/visual_target_tracking/visual_target_tracking.egg-info to /home/relvixx/Autonomous Vision-Based Target Tracking/src/install/visual_target_tracking/lib/python3.12/site-packages/visual_target_tracking-0.0.0-py3.12.egg-info
+running install_scripts
+writing list of installed files to '/home/relvixx/Autonomous Vision-Based Target Tracking/src/build/visual_target_tracking/install.log'

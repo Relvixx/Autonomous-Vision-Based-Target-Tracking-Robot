@@ -24,6 +24,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'target_publisher = visual_target_tracking.target_publisher:main'
         ],
     },
 )
