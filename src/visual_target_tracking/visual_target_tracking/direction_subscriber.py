@@ -13,18 +13,19 @@ class DirectionSubscriber(Node):
         
     def listener_callback(self, msg):
         x = msg.data
+
         
         if x < 0 or x >= 640:
-            self.get_logger().info(f"Target x: {x} | Direction: invalid")
+            self.get_logger().info(f"Target x: {x} | Direction: INVALID")
             
         elif x < 290:
-            self.get_logger().info(f"Target x: {x} | Direction: left")
+            self.get_logger().info(f"Target x: {x} | Direction: LEFT")
             
         elif x <= 350:
-            self.get_logger().info(f"Target x: {x} | Direction: centre")
+            self.get_logger().info(f"Target x: {x} | Direction: CENTER")
             
         else:
-            self.get_logger().info(f"Target x: {x} | Direction: right")
+            self.get_logger().info(f"Target x: {x} | Direction: RIGHT")
             
     
     

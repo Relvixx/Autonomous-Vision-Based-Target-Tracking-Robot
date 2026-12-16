@@ -1,0 +1,16 @@
+# ROS 2 generated directories
+/build/
+/install/
+/log/
+/src/build/
+/src/install/
+/src/log/
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+
+# Python testing
+.pytest_cache/
+*.egg-info/
