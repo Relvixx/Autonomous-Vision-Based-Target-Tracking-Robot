@@ -14,4 +14,5 @@ test/test_copyright.py
 test/test_flake8.py
 test/test_pep257.py
 visual_target_tracking/__init__.py
+visual_target_tracking/direction_subscriber.py
 visual_target_tracking/target_publisher.py
