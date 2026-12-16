@@ -1,3 +1,0 @@
-[console_scripts]
-direction_subscriber = visual_target_tracking.direction_subscriber:main
-target_publisher = visual_target_tracking.target_publisher:main
