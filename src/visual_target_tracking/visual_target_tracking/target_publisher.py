@@ -9,36 +9,47 @@ class TargetPublisher(Node):
         
         self.timer = self.create_timer(1 , self.timer_callback)
         
-        self.target_positions = [0, 289, 290, 320, 350, 351, 639]
+        self.target_positions = [0, 289, 290, 320, 350, None, 351, 639]
         
         self.index = 0
         
     def timer_callback(self):
 
         msg = TargetInfo()
-        
-        msg.detected = True
-        msg.center_x = float(self.target_positions[self.index])
-        self.index += 1
-        if self.index == len(self.target_positions):
-            self.index = 0
-        msg.center_y = 240.0
-        msg.bbox_area = 2500.0
+
+        position = self.target_positions[self.index]
+
+        if position is None:
+            msg.detected = False
+            msg.center_x = 0.0
+            msg.center_y = 0.0
+            msg.bbox_area = 0.0
+
+        else:
+            msg.detected = True
+            msg.center_x = float(position)
+            msg.center_y = 240.0
+            msg.bbox_area = 2500.0
+
         msg.image_width = 640
         msg.image_height = 480
+
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = "synthetic_camera"
 
         self.publishers_.publish(msg)
+
         self.get_logger().info(
             f"Detected: {msg.detected} | "
-            f"X: {msg.center_x} | Y: {msg.center_y} | "
-            f"Area: {msg.bbox_area} |" 
-            f"Image Width: {msg.image_width} |"
-            f"Image Height: {msg.image_height} |"
-            f"Stamp: {msg.header.stamp} |" 
-            f"Frame-ID: {msg.header.frame_id}"
-            )
+            f"X: {msg.center_x} | "
+            f"Y: {msg.center_y} | "
+            f"Area: {msg.bbox_area}"
+        )
+
+        self.index += 1
+
+        if self.index == len(self.target_positions):
+            self.index = 0
 
         
 def main(args=None):
