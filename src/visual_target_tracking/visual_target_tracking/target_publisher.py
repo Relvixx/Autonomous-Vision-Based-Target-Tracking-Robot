@@ -30,16 +30,6 @@ class TargetPublisher(Node):
         msg.header.frame_id = "synthetic_camera"
 
         self.publishers_.publish(msg)
-
-        """self.get_logger().info(f"Publishing: {msg.detected}")
-        self.get_logger().info(f"Publishing: {msg.center_x}")
-        self.get_logger().info(f"Publishing: {msg.center_y}")
-        self.get_logger().info(f"Publishing: {msg.bbox_area}")
-        self.get_logger().info(f"Publishing: {msg.image_width}")
-        self.get_logger().info(f"Publishing: {msg.image_height}")
-        self.get_logger().info(f"Publishing: {msg.header.stamp}")
-        self.get_logger().info(f"Publishing: {msg.header.frame_id}")"""
-        
         self.get_logger().info(
             f"Detected: {msg.detected} | "
             f"X: {msg.center_x} | Y: {msg.center_y} | "
@@ -49,7 +39,7 @@ class TargetPublisher(Node):
             f"Stamp: {msg.header.stamp} |" 
             f"Frame-ID: {msg.header.frame_id}"
             )
-            
+
         
 def main(args=None):
     rclpy.init(args=args)

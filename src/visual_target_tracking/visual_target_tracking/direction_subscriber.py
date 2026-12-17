@@ -1,6 +1,6 @@
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Int32
+from visual_target_tracking_interfaces.msg import TargetInfo
 
 
 class DirectionSubscriber(Node):
@@ -8,24 +8,30 @@ class DirectionSubscriber(Node):
     def __init__(self):
         super().__init__("direction_subscriber")
         
-        self.subscribers_ = self.create_subscription(Int32,"/target_x",self.listener_callback,10)
+        self.subscribers_ = self.create_subscription(TargetInfo,"/target_info",self.listener_callback,10)
         
         
     def listener_callback(self, msg):
-        x = msg.data
-
         
-        if x < 0 or x >= 640:
-            self.get_logger().info(f"Target x: {x} | Direction: INVALID")
-            
-        elif x < 290:
-            self.get_logger().info(f"Target x: {x} | Direction: LEFT")
-            
-        elif x <= 350:
-            self.get_logger().info(f"Target x: {x} | Direction: CENTER")
-            
+        if msg.detected is False:
+            self.get_logger().info(f"Detected: {msg.detected} | NO_TARGET")
+        
         else:
-            self.get_logger().info(f"Target x: {x} | Direction: RIGHT")
+            x = msg.center_x
+            if x < 0 or x >= 640:
+                self.get_logger().info(f"Detected: {msg.detected} | Target x: {x}   Direction: INVALID")
+                    
+            elif x < 290:
+                self.get_logger().info(f"Detected: {msg.detected} | Target x: {x}   Direction: LEFT")
+                    
+            elif x <= 350:
+                self.get_logger().info(f"Detected: {msg.detected} | Target x: {x}   Direction: CENTER")
+                    
+            else:
+                self.get_logger().info(f"Detected: {msg.detected} | Target x: {x}   Direction: RIGHT")
+            
+            
+        
             
     
     
