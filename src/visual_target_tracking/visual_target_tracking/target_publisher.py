@@ -5,9 +5,12 @@ class TargetPublisher(Node):
     def __init__(self):
         super().__init__("target_publisher")
         
+        self.declare_parameter("publish_period_sec", 1.0)
+        self.period = self.get_parameter("publish_period_sec").get_parameter_value().double_value
+        
         self.publishers_ = self.create_publisher(TargetInfo, '/target_info' , 10)
         
-        self.timer = self.create_timer(1 , self.timer_callback)
+        self.timer = self.create_timer(self.period , self.timer_callback)
         
         self.target_positions = [0, 289, 290, 320, 350, None, 351, 639]
         
