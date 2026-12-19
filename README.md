@@ -1,52 +1,42 @@
 # Autonomous Vision-Based Target Tracking Robot
 
-An incremental robotics software engineering project focused on developing an autonomous visual target tracking system using ROS 2, Python, OpenCV, and Gazebo.
-
-## Project Overview
-
-The objective of this project is to develop a simulated mobile robot capable of detecting a visual target, aligning itself with the target, and maintaining an appropriate following distance.
-
-The system is being developed incrementally, beginning with synthetic target coordinates and ROS 2 communication before introducing computer vision, feedback control, and simulation-based evaluation.
+A simulation-first robotics software engineering project focused on autonomous visual target tracking using ROS 2, Python, OpenCV, and Gazebo.
 
 ## Current Development Status
 
-**Milestone M0 — Synthetic Target Tracking Prototype**
+**M1 — Configurable ROS 2 Communication Prototype**
 
-The initial prototype implements a two-node ROS 2 architecture for publishing synthetic target coordinates and classifying their horizontal positions.
+The project currently implements a modular ROS 2 communication system using structured synthetic target observations, configurable parameters, detection-loss handling, and coordinated node launch.
 
-### Implemented Features
+## Implemented Features
 
-- Synthetic target coordinate publisher.
-- ROS 2 subscriber with direction classification.
-- Deterministic test coordinate generation.
-- Input validation and boundary handling.
-- Periodic message publishing at approximately 1 Hz.
-- Independent subscriber testing using ROS 2 CLI tools.
+- Custom ROS 2 `TargetInfo` message.
+- Timestamped synthetic target observations.
+- Direction classification with input validation.
+- Explicit target-loss and recovery handling.
+- Configurable publishing frequency and deadband.
+- Image-width-aware direction classification.
+- YAML-based configuration.
+- Single-command ROS 2 launch.
+- Graceful node shutdown.
 
 ## System Architecture
 
 ```text
-+--------------------------+
-|     Target Publisher     |
-|                          |
-|  Synthetic Coordinates   |
-+------------+-------------+
-             |
-             v
-        /target_x
-    std_msgs/msg/Int32
-             |
-             v
-+--------------------------+
-|   Direction Subscriber   |
-|                          |
-|     Input Validation     |
-|  Direction Classification|
-+------------+-------------+
-             |
-             v
- LEFT / CENTER / RIGHT / INVALID
+                 tracking.launch.py
+                         |
+                  tracking.yaml
+                         |
+           +-------------+-------------+
+           |                           |
+           v                           v
+    Target Publisher          Direction Subscriber
+           |                           ^
+           +------ /target_info -------+
+                    TargetInfo
 ```
+
+The publisher currently generates synthetic observations. The subscriber classifies each observation as LEFT, CENTER, RIGHT, INVALID, or NO_TARGET.
 
 ## Technology Stack
 
@@ -67,195 +57,143 @@ The initial prototype implements a two-node ROS 2 architecture for publishing sy
 ├── .gitignore
 ├── README.md
 └── src/
-    └── visual_target_tracking/
-        ├── LICENSE
-        ├── package.xml
-        ├── setup.py
-        ├── setup.cfg
-        ├── resource/
-        ├── test/
-        └── visual_target_tracking/
-            ├── __init__.py
-            ├── target_publisher.py
-            └── direction_subscriber.py
+    ├── visual_target_tracking/
+    │   ├── config/
+    │   │   └── tracking.yaml
+    │   ├── launch/
+    │   │   └── tracking.launch.py
+    │   ├── visual_target_tracking/
+    │   │   ├── __init__.py
+    │   │   ├── target_publisher.py
+    │   │   └── direction_subscriber.py
+    │   ├── package.xml
+    │   ├── setup.py
+    │   └── setup.cfg
+    └── visual_target_tracking_interfaces/
+        ├── msg/
+        │   └── TargetInfo.msg
+        ├── CMakeLists.txt
+        └── package.xml
 ```
 
-Generated build, installation, and log directories are excluded from Git tracking.
+## Custom Message Interface
 
-## ROS 2 Interfaces
+Topic: `/target_info`
 
-| Component | Description |
-|---|---|
-| Publisher node | `target_publisher` |
-| Subscriber node | `direction_subscriber` |
-| Topic | `/target_x` |
-| Message type | `std_msgs/msg/Int32` |
-| Publishing interval | 1 second |
+Message type: `visual_target_tracking_interfaces/msg/TargetInfo`
 
-The generic `Int32` message is used for the initial communication prototype. A semantically meaningful custom observation message is planned for a later milestone.
+```text
+std_msgs/Header header
+bool detected
+float32 center_x
+float32 center_y
+float32 bbox_area
+uint32 image_width
+uint32 image_height
+```
+
+When `detected` is false, the subscriber disregards the target coordinates and reports `NO_TARGET`.
+
+## Configurable Parameters
+
+| Node | Parameter | Code default | Current YAML value |
+|---|---|---:|---:|
+| target_publisher | publish_period_sec | 1.0 s | 0.5 s |
+| direction_subscriber | deadband_px | 30.0 px | 40.0 px |
+
+Configuration file: `config/tracking.yaml`
 
 ## Direction Classification
 
-The current prototype assumes a fixed image width of 640 pixels.
+The direction boundaries are calculated using the received image width and the configured deadband.
 
-| Horizontal Coordinate | Classification |
-|---|---|
-| 0–289 | LEFT |
-| 290–350 | CENTER |
-| 351–639 | RIGHT |
-| Outside 0–639 | INVALID |
+```text
+center = image_width / 2
+left_boundary = center - deadband
+right_boundary = center + deadband
+```
 
-The center region provides an initial deadband for future alignment control.
+This allows classification to adapt to different image resolutions.
 
 ## Build and Run
 
-### 1. Source ROS 2
-
-For Zsh:
+Source ROS 2 Jazzy and build from the repository root.
 
 ```bash
 source /opt/ros/jazzy/setup.zsh
-```
 
-For Bash, use `setup.bash` instead.
+colcon build --packages-up-to visual_target_tracking
 
-### 2. Build the Package
-
-Run the following command from the repository root:
-
-```bash
-colcon build --packages-select visual_target_tracking
-```
-
-### 3. Source the Workspace
-
-```bash
 source install/local_setup.zsh
 ```
 
-For Bash, use `install/local_setup.bash` instead.
+For Bash, use the corresponding `.bash` setup scripts.
 
-### 4. Run the Publisher
-
-In the first sourced terminal:
+### Launch the System
 
 ```bash
-ros2 run visual_target_tracking target_publisher
+ros2 launch visual_target_tracking tracking.launch.py
 ```
 
-### 5. Run the Subscriber
+This starts both nodes and loads their installed YAML configuration.
 
-In a second terminal, source ROS 2 and the workspace again, then run:
+### Verify the System
 
 ```bash
-ros2 run visual_target_tracking direction_subscriber
+ros2 node list
+ros2 topic info /target_info
+ros2 topic echo /target_info
+ros2 topic hz /target_info
 ```
 
-### Example Output
+### Inspect Parameters
 
-```text
-Target x: 0 | Direction: LEFT
-Target x: 289 | Direction: LEFT
-Target x: 290 | Direction: CENTER
-Target x: 320 | Direction: CENTER
-Target x: 350 | Direction: CENTER
-Target x: 351 | Direction: RIGHT
-Target x: 639 | Direction: RIGHT
-Target x: -1 | Direction: INVALID
-Target x: 640 | Direction: INVALID
+```bash
+ros2 param get /target_publisher publish_period_sec
+ros2 param get /direction_subscriber deadband_px
 ```
 
 ## Testing and Validation
 
-The prototype was manually evaluated using ROS 2 CLI tools and deterministic boundary test cases.
-
-| Test Input | Expected Output | Result |
-|---:|---|---|
-| 0 | LEFT | PASS |
-| 289 | LEFT | PASS |
-| 290 | CENTER | PASS |
-| 320 | CENTER | PASS |
-| 350 | CENTER | PASS |
-| 351 | RIGHT | PASS |
-| 639 | RIGHT | PASS |
-| -1 | INVALID | PASS |
-| 640 | INVALID | PASS |
-| 150 | LEFT | PASS |
-| 300 | CENTER | PASS |
-| 500 | RIGHT | PASS |
-| -50 | INVALID | PASS |
-| 999 | INVALID | PASS |
-
-### Validation Summary
-
-| Metric | Observed Result |
+| Test | Observed result |
 |---|---|
-| Classification tests | 14/14 passed |
-| Message reception rate | Approximately 1.000 Hz |
-| Publisher-subscriber communication | Verified |
-| Independent subscriber testing | Passed |
-| Post-cleanup runtime regression test | 9/9 passed |
+| M0 baseline classification tests | 14/14 passed |
+| Custom message generation and import | Passed |
+| Custom message communication | Passed |
+| Default publishing period | 1.0 s |
+| Measured default reception frequency | 1.000 Hz |
+| Modified publishing period | 0.5 s |
+| Measured modified reception frequency | 2.000 Hz |
+| Configurable deadband | Passed |
+| Image widths of 640 and 800 pixels | Passed for tested observations |
+| Simulated target loss | NO_TARGET reported |
+| Target recovery | Classification resumed |
+| YAML configuration loading | Passed |
+| Coordinated launch | Passed |
+| Graceful shutdown | Both processes exited cleanly |
 
-These results represent manually verified test cases under the current development environment. They do not establish real-time performance or physical robot reliability.
+These results are based on manually executed tests and observed terminal outputs. They do not establish hard real-time performance, physical robot reliability, or general robustness.
 
-### ROS 2 Diagnostic Commands
+## Current Limitations
 
-```bash
-ros2 node list
-ros2 topic list
-ros2 topic info /target_x
-ros2 topic echo /target_x
-ros2 topic hz /target_x
-```
-
-### Independent Subscriber Testing
-
-Stop the synthetic publisher while keeping the subscriber running.
-
-Publish a test coordinate manually:
-
-```bash
-ros2 topic pub --once /target_x std_msgs/msg/Int32 "{data: 150}"
-```
-
-Expected classification:
-
-```text
-Target x: 150 | Direction: LEFT
-```
+- Observations are synthetic rather than camera-derived.
+- The system produces direction classifications, not velocity commands.
+- Bounding box area does not currently represent a measured target.
+- Parameter validation and malformed-input handling require further testing and improvement.
+- Stale-data watchdog and motion supervision are not yet implemented.
+- Gazebo integration and physical robot evaluation remain pending.
 
 ## Development Roadmap
 
 | Milestone | Description | Status |
 |---|---|---|
-| M0 | Synthetic target tracking prototype | Verified |
-| M1 | Custom messages, parameters, and launch files | Planned |
-| M2 | OpenCV-based target detection | Planned |
-| M3 | Gazebo simulation and camera integration | Planned |
-| M4 | Closed-loop visual target tracking and motion control | Planned |
-| M5 | Robustness testing and experimental evaluation | Planned |
-| M6 | Optional perception and sensing extensions | Future exploration |
-
-## Current Limitations
-
-- The system operates using synthetic target coordinates.
-- The image width and classification thresholds are fixed.
-- Computer vision and camera integration are not yet implemented.
-- The subscriber generates direction labels rather than robot motion commands.
-- Graceful shutdown handling requires improvement.
-- Physical robot performance has not been evaluated.
-
-## Learning Objectives
-
-This project serves as a practical platform for developing skills in:
-
-- ROS 2 software architecture.
-- Publisher-subscriber communication.
-- Modular robotics software development.
-- Computer vision and robotic perception.
-- Feedback control systems.
-- Simulation-based testing.
-- Engineering debugging and reproducible experimentation.
+| M0 | Synthetic target tracking | Completed |
+| M1 | Configurable ROS 2 communication | Completed |
+| M2 | OpenCV target detection | Planned |
+| M3 | Gazebo simulation and sensor integration | Planned |
+| M4 | Closed-loop visual tracking | Planned |
+| M5 | Robustness and experimental evaluation | Planned |
+| M6 | Optional advanced extensions | Future exploration |
 
 ## Author
 
@@ -264,4 +202,4 @@ B.Tech — Automation and Robotics
 
 ## License
 
-The ROS 2 package is licensed under Apache License 2.0.
+Apache License 2.0.
