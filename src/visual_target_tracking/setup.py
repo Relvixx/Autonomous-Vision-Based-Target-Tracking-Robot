@@ -12,6 +12,8 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/config',
             ['config/tracking.yaml']),
+        ('share/' + package_name + '/launch',
+            ['launch/tracking.launch.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

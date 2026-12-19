@@ -1,6 +1,7 @@
 import rclpy
 from rclpy.node import Node
 from visual_target_tracking_interfaces.msg import TargetInfo
+from rclpy.executors import ExternalShutdownException
 class TargetPublisher(Node):
     def __init__(self):
         super().__init__("target_publisher")
