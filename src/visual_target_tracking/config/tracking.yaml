@@ -1,0 +1,8 @@
+target_publisher:
+  ros__parameters:
+    publish_period_sec: 0.5
+
+direction_subscriber:
+  ros__parameters:
+    deadband_px: 40.0
+    
