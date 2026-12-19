@@ -1,6 +1,7 @@
 import rclpy
 from rclpy.node import Node
 from visual_target_tracking_interfaces.msg import TargetInfo
+from rclpy.executors import ExternalShutdownException
 
 
 class DirectionSubscriber(Node):
@@ -49,9 +50,14 @@ def main(args=None):
     rclpy.init(args=args)
     
     node = DirectionSubscriber()
+    
+    try:
+        rclpy.spin(node)
+        
+    except (KeyboardInterrupt, ExternalShutdownException):
+            pass
 
-    rclpy.spin(node)
-
-    node.destroy_node()
-    rclpy.shutdown()
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
     
