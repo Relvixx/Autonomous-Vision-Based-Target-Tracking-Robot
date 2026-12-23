@@ -61,11 +61,44 @@ else:
     
     print(f"Center Pixel : {mask[center_y_hsv,center_x_hsv]}")
     
+    ######################################################################################
+    #mask-copy for opening
+    #######################################################################################
+        
+    noisy_mask = mask.copy()
+    noisy_mask[20, 20] = 255
+        
+    kernel = np.ones((3,3), dtype=np.uint8)
     
+    erode_mask = cv2.erode(noisy_mask, kernel, iterations=1)
+    opened_mask = cv2.dilate(erode_mask, kernel, iterations=1)
+    
+    print(f"Before Opening : {noisy_mask[20,20]}")
+    print(f"After Opening : {opened_mask[20,20]}")
+    print(f"Center Pixel : {noisy_mask[center_y_hsv,center_x_hsv]}")
+    
+    ######################################################################################
+    #mask-copy for closing
+    #######################################################################################
+    hole_mask = mask.copy()
+    hole_mask[center_y_hsv, center_x_hsv] = 0
+    
+    dilate_mask = cv2.dilate(hole_mask, kernel, iterations=1)
+    closed_mask = cv2.erode(dilate_mask, kernel, iterations=1)
+    
+    print(f"Before Opening : {hole_mask[center_y_hsv, center_x_hsv]}")
+    print(f"After Opening : {closed_mask[center_y_hsv, center_x_hsv]}")
+    print(f"Center Pixel : {hole_mask[center_y_hsv,center_x_hsv]}")
     
     
     #cv2.imshow("My Image", img)
     #cv2.imshow("My HSV_Image", img_hsv)
     #cv2.imshow("My MASK Image", mask)
+    #cv2.imshow("Noisy Mask", noisy_mask)
+    #cv2.imshow("Erosion", erode_mask)
+    #cv2.imshow("opened mask", opened_mask)
+    cv2.imshow("Hole Mask", hole_mask)
+    cv2.imshow("dilation Mask", dilate_mask)
+    cv2.imshow("closed Mask", closed_mask)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
