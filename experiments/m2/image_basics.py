@@ -1,0 +1,71 @@
+import cv2
+import numpy as np
+img_path = "/home/relvixx/Autonomous Vision-Based Target Tracking/experiments/m2/test_images/Green target on gray background.png"
+img = cv2.imread(img_path)
+
+
+if img is None:
+    print("Image not found")
+else:
+    print("Image loaded successfully")
+    
+    #BGR
+    """height, width, channels = img.shape
+    print(f"Height: {height}\nWidth: {width}\nchannels: {channels}")
+    
+    
+    center_x = width // 2
+    center_y = height // 2
+    print(f"Image center: ({center_x}, {center_y})")
+    
+    
+    top_left_pixel = img[0,0]
+    print(f"Top-Left-Pixel: {top_left_pixel}")
+    
+    
+    center_pixel = img[center_y, center_x]
+    print(f"Center pixel: {center_pixel}")
+    """
+    ######################################################################################################
+    #HSV
+    ##################################################################################################
+    
+    img_hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    height_hsv, width_hsv, channels_hsv = img_hsv.shape
+    print(f"Height: {height_hsv}\nWidth: {width_hsv}\nchannels: {channels_hsv}")
+    
+    center_x_hsv = width_hsv // 2
+    center_y_hsv = height_hsv // 2
+    print(f"Image center: ({center_x_hsv}, {center_y_hsv})")
+        
+        
+    top_left_pixel_hsv = img_hsv[0,0]
+    print(f"Top-Left-Pixel: {top_left_pixel_hsv}")
+        
+        
+    center_pixel_hsv = img_hsv[center_y_hsv, center_x_hsv]
+    print(f"Center pixel: {center_pixel_hsv}")
+    
+    ###################################################################################################
+    #mask
+    ##################################################################################
+    
+    lower_bound = np.array([45, 80, 40], dtype=np.uint8)
+    upper_bound = np.array([85, 255, 255], dtype = np.uint8)
+    
+    mask = cv2.inRange(img_hsv, lower_bound, upper_bound)
+    
+    print(f"Mask Image Shape : {mask.shape}")
+    
+    print(f"Top-Left Pixel : {mask[0,0]}")
+    
+    print(f"Center Pixel : {mask[center_y_hsv,center_x_hsv]}")
+    
+    
+    
+    
+    #cv2.imshow("My Image", img)
+    #cv2.imshow("My HSV_Image", img_hsv)
+    #cv2.imshow("My MASK Image", mask)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
