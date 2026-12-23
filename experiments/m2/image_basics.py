@@ -65,7 +65,7 @@ else:
     #mask-copy for opening
     #######################################################################################
         
-    noisy_mask = mask.copy()
+    """noisy_mask = mask.copy()
     noisy_mask[20, 20] = 255
         
     kernel = np.ones((3,3), dtype=np.uint8)
@@ -75,12 +75,12 @@ else:
     
     print(f"Before Opening : {noisy_mask[20,20]}")
     print(f"After Opening : {opened_mask[20,20]}")
-    print(f"Center Pixel : {noisy_mask[center_y_hsv,center_x_hsv]}")
+    print(f"Center Pixel : {noisy_mask[center_y_hsv,center_x_hsv]}")"""
     
     ######################################################################################
     #mask-copy for closing
     #######################################################################################
-    hole_mask = mask.copy()
+    """hole_mask = mask.copy()
     hole_mask[center_y_hsv, center_x_hsv] = 0
     
     dilate_mask = cv2.dilate(hole_mask, kernel, iterations=1)
@@ -88,8 +88,33 @@ else:
     
     print(f"Before Opening : {hole_mask[center_y_hsv, center_x_hsv]}")
     print(f"After Opening : {closed_mask[center_y_hsv, center_x_hsv]}")
-    print(f"Center Pixel : {hole_mask[center_y_hsv,center_x_hsv]}")
+    print(f"Center Pixel : {hole_mask[center_y_hsv,center_x_hsv]}")"""
     
+    ######################################################################################
+    #morphological short
+    #################################################################################
+    
+    kernel = np.ones((3,3), dtype=np.uint8)
+    
+    test_mask = mask.copy()
+    test_mask[20,20] = 255
+    test_mask[center_y_hsv,center_x_hsv] = 0
+    
+    opened_mask = cv2.morphologyEx(test_mask, cv2.MORPH_OPEN, kernel)
+    closed_mask = cv2.morphologyEx(opened_mask, cv2.MORPH_CLOSE, kernel)
+    
+    print("--- Before Cleaning ---")
+    print(f"White noise [20,20]: {test_mask[20, 20]}")
+    print(f"Black hole center: {test_mask[center_y_hsv, center_x_hsv]}")
+
+    print("--- After Opening ---")
+    print(f"White noise [20,20]: {opened_mask[20, 20]}")
+    print(f"Target after opening: {opened_mask[center_y_hsv, center_x_hsv]}")
+
+    print("--- After Closing ---")
+    print(f"White noise [20,20]: {closed_mask[20, 20]}")
+    print(f"Black hole center: {closed_mask[center_y_hsv, center_x_hsv]}")
+    print(f"Target after closing: {closed_mask[center_y_hsv, center_x_hsv]}")
     
     #cv2.imshow("My Image", img)
     #cv2.imshow("My HSV_Image", img_hsv)
@@ -97,8 +122,12 @@ else:
     #cv2.imshow("Noisy Mask", noisy_mask)
     #cv2.imshow("Erosion", erode_mask)
     #cv2.imshow("opened mask", opened_mask)
-    cv2.imshow("Hole Mask", hole_mask)
+    """cv2.imshow("Hole Mask", hole_mask)
     cv2.imshow("dilation Mask", dilate_mask)
+    cv2.imshow("closed Mask", closed_mask)"""
+    cv2.imshow("Test Image", test_mask)
+    cv2.imshow("opened Mask", opened_mask)
     cv2.imshow("closed Mask", closed_mask)
+    
     cv2.waitKey(0)
     cv2.destroyAllWindows()
