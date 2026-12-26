@@ -183,6 +183,100 @@ These results are based on manually executed tests and observed terminal outputs
 - Stale-data watchdog and motion supervision are not yet implemented.
 - Gazebo integration and physical robot evaluation remain pending.
 
+
+## Milestone M2 — Standalone Vision-Based Target Detection
+
+### Overview
+
+Implemented a reusable computer vision pipeline using Python,
+OpenCV, and NumPy to detect a green visual target and extract
+its image-plane position and apparent size.
+
+### Perception Pipeline
+
+1. BGR to HSV color conversion
+2. HSV-based color segmentation
+3. Morphological opening and closing
+4. External contour detection
+5. Largest contour selection
+6. Minimum contour area filtering
+7. Centroid estimation using image moments
+8. Bounding box extraction
+9. Structured detection output
+10. Optional debug visualization
+
+### Detector Configuration
+
+| Parameter | Value |
+|---|---|
+| Lower HSV bound | [45, 80, 40] |
+| Upper HSV bound | [85, 255, 255] |
+| Morphological kernel | 3 × 3 |
+| Minimum contour area | 500 px² |
+
+### Experimental Results
+
+| Measurement | Value |
+|---|---:|
+| Image resolution | 1448 × 1086 px |
+| Detected contours | 1 |
+| Contour area | 212896.5 px² |
+| Target centroid X | 899.32 px |
+| Target centroid Y | 570.09 px |
+| Bounding box dimensions | 519 × 528 px |
+| Bounding box area | 274032 px² |
+
+### Automated Verification
+
+| Test case | Expected behavior | Result |
+|---|---|---|
+| Valid target | Detect target | PASS |
+| Target absent | Return invalid detection | PASS |
+| Small green contour | Reject candidate | PASS |
+| Target recovery | Detect target again | PASS |
+
+All four controlled image-based tests passed.
+
+### Debug Visualization
+
+![Binary Mask](experiments/m2/results/Green%20target%20on%20gray%20background_mask.png)
+
+![Target Detection](experiments/m2/results/Green%20target%20on%20gray%20background_debug.png)
+
+- Red: Target contour
+- Yellow: Bounding box
+- Blue: Target centroid
+
+### Running the Detector
+
+From the workspace root, using a Python environment with
+OpenCV and NumPy installed:
+
+```bash
+python3 experiments/m2/target_detector.py
+```
+
+### Running Verification Tests
+
+```bash
+python3 experiments/m2/verify_detector.py
+```
+
+### Current Limitations
+
+- Evaluation is limited to controlled test images.
+- The positive test image is AI-generated; negative test images
+  are programmatically generated.
+- HSV thresholds may require tuning under different lighting conditions.
+- Largest-contour selection may incorrectly select another green object.
+- Bounding box area is an apparent-size measurement, not calibrated distance.
+- Live camera, Gazebo integration, and autonomous robot control are
+  pending future milestones.
+
+### Next Milestone
+
+M3 — Gazebo Simulation and ROS 2 Camera Integration.
+
 ## Development Roadmap
 
 | Milestone | Description | Status |
