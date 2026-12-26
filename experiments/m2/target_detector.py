@@ -171,6 +171,20 @@ def main():
 
     for key, value in result.items():
         print(f"{key}: {value}")
+        
+    #Save Experimental Evidence
+    output_dir = Path(__file__).resolve().parent / "results"
+    output_dir.mkdir(exist_ok=True)
+    mask_path = output_dir / f"{image_path.stem}_mask.png"
+    debug_path = output_dir / f"{image_path.stem}_debug.png"
+    clean_mask = create_clean_mask(image)
+
+    mask_saved = cv2.imwrite(str(mask_path), clean_mask)
+    debug_saved = cv2.imwrite(str(debug_path), debug_img)
+
+    print(f"Mask saved: {mask_saved} -> {mask_path.name}")
+    print(f"Debug saved: {debug_saved} -> {debug_path.name}")
+
 
     # Display images
     cv2.imshow("Original Image", image)
