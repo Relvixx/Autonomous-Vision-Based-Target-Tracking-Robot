@@ -1,5 +1,5 @@
 {
-    "cmake.sourceDirectory": "/home/relvixx/Autonomous Vision-Based Target Tracking/src/visual_target_tracking_interfaces",
+    "cmake.sourceDirectory": "${workspaceFolder}/src/visual_target_tracking_interfaces",
     "python.analysis.extraPaths": [
         "${workspaceFolder}/install/visual_target_tracking_interfaces/lib/python3.12/site-packages"
     ]

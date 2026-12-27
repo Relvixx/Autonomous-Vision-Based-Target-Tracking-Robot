@@ -3,8 +3,8 @@
 <package format="3">
   <name>visual_target_tracking</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="Relvixx89@gmail.com">relvixx</maintainer>
+  <description>Configurable synthetic target publisher and direction-classification nodes for ROS 2.</description>
+  <maintainer email="Relvixx89@gmail.com">Rahul Chaudhari</maintainer>
   <license>Apache-2.0</license>
 
   <depend>rclpy</depend>
@@ -21,3 +21,4 @@
     <build_type>ament_python</build_type>
   </export>
 </package>
+
