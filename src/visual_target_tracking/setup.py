@@ -17,9 +17,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='relvixx',
+    maintainer='Rahul Chaudhari',
     maintainer_email='Relvixx89@gmail.com',
-    description='TODO: Package description',
+    description='Configurable synthetic target publisher and direction-classification nodes for ROS 2.',
     license='Apache-2.0',
     extras_require={
         'test': [

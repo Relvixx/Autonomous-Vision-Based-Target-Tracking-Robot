@@ -1,86 +1,38 @@
 # Autonomous Vision-Based Target Tracking Robot
 
-A simulation-first robotics software engineering project focused on autonomous visual target tracking using ROS 2, Python, OpenCV, and Gazebo.
+**ROS 2 Jazzy · Python · OpenCV · Simulation-first robotics software**
 
-## Current Development Status
+A staged engineering project for building a visual target-tracking robot: first a testable ROS 2 communication layer, then standalone image perception, and ultimately a camera-driven closed-loop simulation.
 
-**M1 — Configurable ROS 2 Communication Prototype**
+**Current milestone:** M2 — standalone green-target detection completed on controlled images. Live camera integration, Gazebo simulation and autonomous motion are not implemented in this repository yet.
 
-The project currently implements a modular ROS 2 communication system using structured synthetic target observations, configurable parameters, detection-loss handling, and coordinated node launch.
+## What is implemented
 
-## Implemented Features
-
-- Custom ROS 2 `TargetInfo` message.
-- Timestamped synthetic target observations.
-- Direction classification with input validation.
-- Explicit target-loss and recovery handling.
-- Configurable publishing frequency and deadband.
-- Image-width-aware direction classification.
-- YAML-based configuration.
-- Single-command ROS 2 launch.
-- Graceful node shutdown.
-
-## System Architecture
-
-```text
-                 tracking.launch.py
-                         |
-                  tracking.yaml
-                         |
-           +-------------+-------------+
-           |                           |
-           v                           v
-    Target Publisher          Direction Subscriber
-           |                           ^
-           +------ /target_info -------+
-                    TargetInfo
-```
-
-The publisher currently generates synthetic observations. The subscriber classifies each observation as LEFT, CENTER, RIGHT, INVALID, or NO_TARGET.
-
-## Technology Stack
-
-| Technology | Status |
+| Subsystem | Current implementation |
 |---|---|
-| Ubuntu 24.04 LTS | In use |
-| ROS 2 Jazzy | In use |
-| Python 3.12 | In use |
-| rclpy | In use |
-| Colcon | In use |
-| OpenCV | Planned |
-| Gazebo Harmonic | Planned |
+| ROS 2 communication (M0–M1) | Synthetic timestamped observations, custom message, configurable publishing and direction classification |
+| Perception (M2) | HSV segmentation, morphology, contour selection, centroid and bounding-box estimation |
+| Integration (M3) | Planned: replace synthetic observations with a Gazebo camera pipeline |
+| Control (M4) | Planned: closed-loop tracking and velocity commands |
 
-## Repository Structure
+## Architecture
 
-```text
-.
-├── .gitignore
-├── README.md
-└── src/
-    ├── visual_target_tracking/
-    │   ├── config/
-    │   │   └── tracking.yaml
-    │   ├── launch/
-    │   │   └── tracking.launch.py
-    │   ├── visual_target_tracking/
-    │   │   ├── __init__.py
-    │   │   ├── target_publisher.py
-    │   │   └── direction_subscriber.py
-    │   ├── package.xml
-    │   ├── setup.py
-    │   └── setup.cfg
-    └── visual_target_tracking_interfaces/
-        ├── msg/
-        │   └── TargetInfo.msg
-        ├── CMakeLists.txt
-        └── package.xml
+```mermaid
+flowchart LR
+    Y["tracking.yaml"] --> P["Target publisher<br/>Synthetic observations"]
+    Y --> S["Direction subscriber"]
+    P -->|" /target_info · TargetInfo "| S
+    S --> D["LEFT / CENTER / RIGHT<br/>INVALID / NO_TARGET"]
+    I["Controlled test image"] --> V["Standalone M2 detector"]
+    V --> E["Centroid, box area, mask"]
+    E -. future integration .-> P
 ```
 
-## Custom Message Interface
+The ROS 2 publisher and standalone image detector are **separate** at this milestone. The published bounding-box area is synthetic; M2 computes observed image-plane area, not calibrated distance.
 
-Topic: `/target_info`
+### ROS 2 interface
 
-Message type: `visual_target_tracking_interfaces/msg/TargetInfo`
+Topic: `/target_info` · Type: `visual_target_tracking_interfaces/msg/TargetInfo`
 
 ```text
 std_msgs/Header header
@@ -92,208 +44,147 @@ uint32 image_width
 uint32 image_height
 ```
 
-When `detected` is false, the subscriber disregards the target coordinates and reports `NO_TARGET`.
+The subscriber uses the center of the reported image width and configured pixel deadband to classify direction. Invalid horizontal coordinates are rejected; when `detected` is false, it reports `NO_TARGET` rather than using the coordinates.
 
-## Configurable Parameters
+| Node parameter | Code default | YAML value |
+|---|---:|---:|
+| `target_publisher.publish_period_sec` | 1.0 s | 0.5 s |
+| `direction_subscriber.deadband_px` | 30 px | 40 px |
 
-| Node | Parameter | Code default | Current YAML value |
-|---|---|---:|---:|
-| target_publisher | publish_period_sec | 1.0 s | 0.5 s |
-| direction_subscriber | deadband_px | 30.0 px | 40.0 px |
+Configuration: [tracking.yaml](src/visual_target_tracking/config/tracking.yaml).
 
-Configuration file: `config/tracking.yaml`
+## M2 perception pipeline
 
-## Direction Classification
+BGR image → HSV color segmentation → morphological opening and closing → largest external contour → minimum-area filter → image moments → centroid and bounding box.
 
-The direction boundaries are calculated using the received image width and the configured deadband.
+| Detector parameter | Value |
+|---|---:|
+| Lower HSV bound | [45, 80, 40] |
+| Upper HSV bound | [85, 255, 255] |
+| Morphological kernel | 3 × 3 |
+| Minimum contour area | 500 px² |
 
-```text
-center = image_width / 2
-left_boundary = center - deadband
-right_boundary = center + deadband
-```
+| Binary mask | Annotated target detection |
+|---|---|
+| ![Binary mask](experiments/m2/results/Green%20target%20on%20gray%20background_mask.png) | ![Contours, bounding box and centroid](experiments/m2/results/Green%20target%20on%20gray%20background_debug.png) |
 
-This allows classification to adapt to different image resolutions.
+Red = contour; yellow = bounding box; blue = centroid.
 
-## Build and Run
+### Recorded experimental evidence
 
-Source ROS 2 Jazzy and build from the repository root.
+The positive image is AI-generated; negative fixtures are programmatically generated. These are controlled image tests, not live-camera or field validation.
+
+| Measurement on positive fixture | Recorded value |
+|---|---:|
+| Image resolution | 1448 × 1086 px |
+| Detected contours | 1 |
+| Contour area | 212,896.5 px² |
+| Target centroid | (899.32, 570.09) px |
+| Bounding-box dimensions | 519 × 528 px |
+| Bounding-box area | 274,032 px² |
+
+## Reproduce the project
+
+### ROS 2 communication prototype
+
+Prerequisites: Ubuntu 24.04 LTS, ROS 2 Jazzy, Python 3.12, colcon and rosdep. Install and initialize rosdep if required by your ROS installation.
+
+From the repository root in Bash:
 
 ```bash
-source /opt/ros/jazzy/setup.zsh
-
+source /opt/ros/jazzy/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
 colcon build --packages-up-to visual_target_tracking
-
-source install/local_setup.zsh
-```
-
-For Bash, use the corresponding `.bash` setup scripts.
-
-### Launch the System
-
-```bash
+source install/local_setup.bash
 ros2 launch visual_target_tracking tracking.launch.py
 ```
 
-This starts both nodes and loads their installed YAML configuration.
-
-### Verify the System
+For Zsh, replace the two setup file extensions with `.zsh`. Use a separate terminal with the ROS underlay and workspace sourced to inspect the running system:
 
 ```bash
 ros2 node list
 ros2 topic info /target_info
 ros2 topic echo /target_info
 ros2 topic hz /target_info
-```
-
-### Inspect Parameters
-
-```bash
 ros2 param get /target_publisher publish_period_sec
 ros2 param get /direction_subscriber deadband_px
 ```
 
-## Testing and Validation
+The launch configuration requests a 0.5-second publish period (nominally 2 Hz).
 
-| Test | Observed result |
-|---|---|
-| M0 baseline classification tests | 14/14 passed |
-| Custom message generation and import | Passed |
-| Custom message communication | Passed |
-| Default publishing period | 1.0 s |
-| Measured default reception frequency | 1.000 Hz |
-| Modified publishing period | 0.5 s |
-| Measured modified reception frequency | 2.000 Hz |
-| Configurable deadband | Passed |
-| Image widths of 640 and 800 pixels | Passed for tested observations |
-| Simulated target loss | NO_TARGET reported |
-| Target recovery | Classification resumed |
-| YAML configuration loading | Passed |
-| Coordinated launch | Passed |
-| Graceful shutdown | Both processes exited cleanly |
+### Standalone OpenCV experiment (M2)
 
-These results are based on manually executed tests and observed terminal outputs. They do not establish hard real-time performance, physical robot reliability, or general robustness.
-
-## Current Limitations
-
-- Observations are synthetic rather than camera-derived.
-- The system produces direction classifications, not velocity commands.
-- Bounding box area does not currently represent a measured target.
-- Parameter validation and malformed-input handling require further testing and improvement.
-- Stale-data watchdog and motion supervision are not yet implemented.
-- Gazebo integration and physical robot evaluation remain pending.
-
-
-## Milestone M2 — Standalone Vision-Based Target Detection
-
-### Overview
-
-Implemented a reusable computer vision pipeline using Python,
-OpenCV, and NumPy to detect a green visual target and extract
-its image-plane position and apparent size.
-
-### Perception Pipeline
-
-1. BGR to HSV color conversion
-2. HSV-based color segmentation
-3. Morphological opening and closing
-4. External contour detection
-5. Largest contour selection
-6. Minimum contour area filtering
-7. Centroid estimation using image moments
-8. Bounding box extraction
-9. Structured detection output
-10. Optional debug visualization
-
-### Detector Configuration
-
-| Parameter | Value |
-|---|---|
-| Lower HSV bound | [45, 80, 40] |
-| Upper HSV bound | [85, 255, 255] |
-| Morphological kernel | 3 × 3 |
-| Minimum contour area | 500 px² |
-
-### Experimental Results
-
-| Measurement | Value |
-|---|---:|
-| Image resolution | 1448 × 1086 px |
-| Detected contours | 1 |
-| Contour area | 212896.5 px² |
-| Target centroid X | 899.32 px |
-| Target centroid Y | 570.09 px |
-| Bounding box dimensions | 519 × 528 px |
-| Bounding box area | 274032 px² |
-
-### Automated Verification
-
-| Test case | Expected behavior | Result |
-|---|---|---|
-| Valid target | Detect target | PASS |
-| Target absent | Return invalid detection | PASS |
-| Small green contour | Reject candidate | PASS |
-| Target recovery | Detect target again | PASS |
-
-All four controlled image-based tests passed.
-
-### Debug Visualization
-
-![Binary Mask](experiments/m2/results/Green%20target%20on%20gray%20background_mask.png)
-
-![Target Detection](experiments/m2/results/Green%20target%20on%20gray%20background_debug.png)
-
-- Red: Target contour
-- Yellow: Bounding box
-- Blue: Target centroid
-
-### Running the Detector
-
-From the workspace root, using a Python environment with
-OpenCV and NumPy installed:
+Use a separate local Python 3.12 virtual environment; do not activate it when building the ROS 2 workspace.
 
 ```bash
-python3 experiments/m2/target_detector.py
+python3 -m venv .venv
+touch .venv/COLCON_IGNORE
+.venv/bin/python -m pip install -r requirements-vision.txt
+.venv/bin/python experiments/m2/verify_detector.py
+.venv/bin/python experiments/m2/target_detector.py
 ```
 
-### Running Verification Tests
+The requirements file records the versions from the previously checked-in environment. The detector opens OpenCV display windows, so a desktop display is required for the final command. The verification script does not open a window. Running the demo may regenerate the tracked example masks and debug images.
+
+## Verification status
+
+These are previously recorded results from the project; they are not a claim of new CI, hardware testing or field validation.
+
+| Test group | Recorded outcome |
+|---|---|
+| M0 baseline classification | 14/14 manual tests passed |
+| M1 message generation, communication and launch | Passed in manual ROS 2 session |
+| M1 default/reconfigured publishing | Observed 1.000 Hz / 2.000 Hz |
+| M1 variable image widths and deadband | Passed for tested 640/800 px observations |
+| M1 simulated loss/recovery and shutdown | Passed |
+| M2 valid target, absent target, small contour and recovery | 4/4 controlled-image checks reported passed |
+
+To run the package's existing ROS lint/test targets after building:
 
 ```bash
-python3 experiments/m2/verify_detector.py
+colcon test --packages-select visual_target_tracking visual_target_tracking_interfaces
+colcon test-result --verbose
 ```
 
-### Current Limitations
+The existing ROS test files are lint/copyright/docstring scaffolding; additional automated behavior tests and malformed-input cases are still needed.
 
-- Evaluation is limited to controlled test images.
-- The positive test image is AI-generated; negative test images
-  are programmatically generated.
-- HSV thresholds may require tuning under different lighting conditions.
-- Largest-contour selection may incorrectly select another green object.
-- Bounding box area is an apparent-size measurement, not calibrated distance.
-- Live camera, Gazebo integration, and autonomous robot control are
-  pending future milestones.
+## Repository layout
 
-### Next Milestone
+```text
+.
+├── experiments/m2/
+│   ├── target_detector.py       # Standalone perception pipeline
+│   ├── verify_detector.py       # Controlled-image checks
+│   ├── image_basics.py
+│   ├── contour_basics.py
+│   ├── test_images/             # Test fixtures
+│   └── results/                 # Recorded visual evidence
+├── src/
+│   ├── visual_target_tracking/  # ROS 2 nodes, config, launch and tests
+│   └── visual_target_tracking_interfaces/ # TargetInfo.msg
+├── python.py                    # Small fixture-generation experiment
+├── requirements-vision.txt
+└── LICENSE
+```
 
-M3 — Gazebo Simulation and ROS 2 Camera Integration.
+Local virtual environments and generated ROS 2 build/install/log directories are excluded from Git.
 
-## Development Roadmap
+## Roadmap and limitations
 
-| Milestone | Description | Status |
-|---|---|---|
-| M0 | Synthetic target tracking | Completed |
-| M1 | Configurable ROS 2 communication | Completed |
-| M2 | OpenCV target detection | Planned |
-| M3 | Gazebo simulation and sensor integration | Planned |
-| M4 | Closed-loop visual tracking | Planned |
-| M5 | Robustness and experimental evaluation | Planned |
-| M6 | Optional advanced extensions | Future exploration |
+| Milestone | Status |
+|---|---|
+| M0 — Synthetic target tracking | Completed |
+| M1 — Configurable ROS 2 communication | Completed |
+| M2 — Standalone OpenCV detection | Completed on controlled images |
+| M3 — Gazebo simulation and sensor integration | Planned |
+| M4 — Closed-loop visual tracking | Planned |
+| M5 — Robustness and experimental evaluation | Planned |
+| M6 — Advanced extensions | Future exploration |
+
+Current limitations: the ROS 2 observations are synthetic; the detector has no calibrated distance estimate and can select an unrelated green object; HSV thresholds may require lighting-dependent tuning; validation of non-finite inputs and parameter ranges, stale-data watchdog, motion supervision, live camera and robot deployment are pending.
 
 ## Author
 
-**Rahul Chaudhari**  
-B.Tech — Automation and Robotics
+**Rahul Chaudhari** · B.Tech, Automation and Robotics
 
-## License
-
-Apache License 2.0.
+Licensed under [Apache License 2.0](LICENSE).

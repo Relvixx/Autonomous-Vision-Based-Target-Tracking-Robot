@@ -1,0 +1,4 @@
+# Versions recorded in the project's previously committed Python 3.12 environment.
+# Standalone M2 only; install in a separate virtual environment from ROS 2.
+numpy==2.5.5
+opencv-python==5.1.0.95
