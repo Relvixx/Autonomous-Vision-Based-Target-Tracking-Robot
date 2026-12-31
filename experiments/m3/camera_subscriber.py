@@ -5,6 +5,7 @@ from sensor_msgs.msg import Image
 from cv_bridge import CvBridge, CvBridgeError
 import cv2
 from experiments.m2.target_detector import detect_target
+from visual_target_tracking_interfaces.msg import TargetInfo
 
 class CameraSubscriber(Node):
 
@@ -23,6 +24,12 @@ class CameraSubscriber(Node):
         )
 
         self.get_logger().info("Camera subscriber started")
+        
+        self.target_publisher = self.create_publisher(
+            TargetInfo,
+            "/target_info",
+            10
+        )
 
     def image_callback(self, msg):
 
@@ -39,16 +46,28 @@ class CameraSubscriber(Node):
         
         debug_img = image.copy()
         result = detect_target(image, debug_img)
+        target_msg = TargetInfo()
+        
+        target_msg.header = msg.header
+        target_msg.detected = result["detected"]
+        target_msg.center_x = result["center_x"]
+        target_msg.center_y = result["center_y"]
+        target_msg.bbox_area = result["bbox_area"]
+        target_msg.image_width = result["image_width"]
+        target_msg.image_height = result["image_height"]
+        
+        self.target_publisher.publish(target_msg)
+        
 
         self.frame_count += 1
 
         if self.frame_count == 1 or self.frame_count % 15 == 0:
             self.get_logger().info(
                 f"Frame: {self.frame_count} | "
-                f"Shape: {image.shape} | "
-                f"Data type: {image.dtype} |"
-                f"Detected: {result["detected"]} |"
-                f"Center Co-ordinate (x,y) : ({result["center_x"], result["center_y"]}) |"
+                f"Detected: {result['detected']} | "
+                f"Center: ({result['center_x']:.2f}, "
+                f"{result['center_y']:.2f}) | "
+                f"BBox Area: {result['bbox_area']:.2f}"
             )
         
         cv2.imshow("Robot Live Camera", debug_img)
