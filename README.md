@@ -1,36 +1,56 @@
 # Autonomous Vision-Based Target Tracking Robot
 
-**ROS 2 Jazzy · Python · OpenCV · Simulation-first robotics software**
+**ROS 2 Jazzy · Gazebo Harmonic · Python · OpenCV · Simulation-first robotics software**
 
 A staged engineering project for building a visual target-tracking robot: first a testable ROS 2 communication layer, then standalone image perception, and ultimately a camera-driven closed-loop simulation.
 
-**Current milestone:** M2 — standalone green-target detection completed on controlled images. Live camera integration, Gazebo simulation and autonomous motion are not implemented in this repository yet.
+**Current milestone:** M3 — Gazebo simulation, live camera
+perception, ROS 2 communication and integrated simulation
+launch completed. Autonomous closed-loop motion control
+is planned for M4.
 
 ## What is implemented
 
 | Subsystem | Current implementation |
 |---|---|
-| ROS 2 communication (M0–M1) | Synthetic timestamped observations, custom message, configurable publishing and direction classification |
+| ROS 2 communication (M0–M1) | Custom messages, configurable publishing and direction classification |
 | Perception (M2) | HSV segmentation, morphology, contour selection, centroid and bounding-box estimation |
-| Integration (M3) | Planned: replace synthetic observations with a Gazebo camera pipeline |
-| Control (M4) | Planned: closed-loop tracking and velocity commands |
+| Robot simulation (M3) | Custom SDF world and differential-drive mobile robot |
+| Sensor integration (M3) | Simulated RGB camera and ROS–Gazebo image bridge |
+| Live perception (M3) | Real-time OpenCV processing and TargetInfo publishing |
+| System integration (M3) | Package-based deployment and single-command simulation launch |
+| Control (M4) | Planned: autonomous closed-loop tracking and motion supervision |
+| Research evaluation (M5) | Planned: quantitative experiments and performance evaluation |
 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    Y["tracking.yaml"] --> P["Target publisher<br/>Synthetic observations"]
-    Y --> S["Direction subscriber"]
-    P -->|" /target_info · TargetInfo "| S
-    S --> D["LEFT / CENTER / RIGHT<br/>INVALID / NO_TARGET"]
-    I["Controlled test image"] --> V["Standalone M2 detector"]
-    V --> E["Centroid, box area, mask"]
-    E -. future integration .-> P
+flowchart TD
+    G["Gazebo Simulation"] --> C["RGB Camera Sensor"]
+    C -->|"gz.msgs.Image"| B["ROS–Gazebo Bridge"]
+    B -->|"/camera/image_raw"| S["Camera Subscriber"]
+    S --> V["CvBridge + OpenCV Detector"]
+    V --> P["TargetInfo Publisher"]
+    P -->|"/target_info"| D["Direction Subscriber"]
+    Y["tracking.yaml"] --> D
+    V --> W["Live Debug Visualization"]
+    D --> R["Direction Classification"]
+    M["Manual ROS Velocity Command"] -->|"/cmd_vel"| B
+    B --> A["Differential Drive System"]
+    A --> G
 ```
 
-The ROS 2 publisher and standalone image detector are **separate** at this milestone. The published bounding-box area is synthetic; M2 computes observed image-plane area, not calibrated distance.
+The standalone M2 detector is integrated into the ROS 2
+package as a reusable perception module. Camera frames
+are converted into OpenCV images, processed and published
+as structured TargetInfo messages.
 
-### ROS 2 interface
+The synthetic target publisher and its original launch
+file are retained for independent communication testing.
+
+Autonomous velocity generation is not implemented yet.
+Robot movement is currently verified through manual
+velocity commands.
 
 Topic: `/target_info` · Type: `visual_target_tracking_interfaces/msg/TargetInfo`
 
@@ -83,7 +103,86 @@ The positive image is AI-generated; negative fixtures are programmatically gener
 | Bounding-box dimensions | 519 × 528 px |
 | Bounding-box area | 274,032 px² |
 
+
+## M3 — Gazebo simulation
+
+The simulation contains a custom differential-drive
+mobile robot and a stationary green cylindrical target.
+
+| Component | Specification |
+|---|---|
+| Simulator | Gazebo Harmonic (8.11.0 tested) |
+| Robot description | SDFormat 1.8 |
+| Chassis dimensions | 0.40 × 0.28 × 0.10 m |
+| Chassis mass | 2.0 kg |
+| Drive mechanism | Two driven wheels and rear spherical support |
+| Wheel radius | 0.10 m |
+| Wheel separation | 0.33 m |
+| Camera resolution | 640 × 480 px |
+| Camera update rate | 15 Hz |
+| Horizontal field of view | Approximately 60 degrees |
+| Target geometry | Green cylinder |
+| Target radius | 0.20 m |
+| Target height | 0.60 m |
+
+### Communication interfaces
+
+| Topic | Message type | Purpose |
+|---|---|---|
+| /camera/image_raw | sensor_msgs/msg/Image | Live camera observations |
+| /target_info | visual_target_tracking_interfaces/msg/TargetInfo | Processed target observations |
+| /cmd_vel | geometry_msgs/msg/Twist | Manual velocity commands |
+
+The simulation includes physics, collision geometries,
+inertial properties, wheel joints, a differential-drive
+system and an RGB camera sensor.
+
+
 ## Reproduce the project
+
+### Integrated simulation (M3)
+
+Tested environment:
+
+- Ubuntu 24.04 LTS
+- ROS 2 Jazzy
+- Gazebo Harmonic
+- Python 3.12
+- OpenCV 4.6.0 (system Python)
+
+From the repository root in Bash:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --packages-up-to visual_target_tracking
+source install/local_setup.bash
+
+ros2 launch visual_target_tracking simulation.launch.py
+```
+
+For Zsh, replace the setup file extensions with `.zsh`.
+
+Do not activate the standalone OpenCV virtual environment
+when running the ROS 2 simulation.
+
+The launch file starts:
+
+1. Gazebo simulation
+2. ROS–Gazebo bridge
+3. Camera subscriber and target detector
+4. Direction subscriber
+
+In a separate sourced terminal:
+
+```bash
+ros2 node list
+ros2 topic info /target_info
+ros2 topic echo /target_info --once
+ros2 topic hz /target_info
+```
+
+Press Ctrl+C in the launch terminal to stop the system.
 
 ### ROS 2 communication prototype
 
@@ -138,6 +237,31 @@ These are previously recorded results from the project; they are not a claim of 
 | M1 variable image widths and deadband | Passed for tested 640/800 px observations |
 | M1 simulated loss/recovery and shutdown | Passed |
 | M2 valid target, absent target, small contour and recovery | 4/4 controlled-image checks reported passed |
+| M3 Gazebo world and robot modelling | Simulation verified |
+| M3 differential-drive movement | Manual forward and rotation tests passed |
+| M3 ROS camera communication | 640 × 480 RGB frames received |
+| M3 live target detection | Detection, target loss and recovery verified |
+| M3 TargetInfo publishing | Approximately 15 Hz observed |
+| M3 direction classification | Passed in manual simulation tests |
+| M3 integrated launch and shutdown | Passed in manual simulation tests |
+
+### Recorded M3 observation
+
+Example TargetInfo message measurements from the
+integrated simulation:
+
+| Measurement | Recorded value |
+|---|---:|
+| Image width | 640 px |
+| Image height | 480 px |
+| Target detected | True |
+| Target centroid X | 164.89 px |
+| Target centroid Y | 226.13 px |
+| Bounding-box area | 26,035 px² |
+
+These measurements demonstrate live perception in a
+controlled simulated environment. They do not establish
+physical distance accuracy or real-world tracking performance.
 
 To run the package's existing ROS lint/test targets after building:
 
@@ -176,12 +300,18 @@ Local virtual environments and generated ROS 2 build/install/log directories are
 | M0 — Synthetic target tracking | Completed |
 | M1 — Configurable ROS 2 communication | Completed |
 | M2 — Standalone OpenCV detection | Completed on controlled images |
-| M3 — Gazebo simulation and sensor integration | Planned |
+| M3 — Gazebo simulation and sensor integration | Completed in simulation |
 | M4 — Closed-loop visual tracking | Planned |
 | M5 — Robustness and experimental evaluation | Planned |
 | M6 — Advanced extensions | Future exploration |
 
-Current limitations: the ROS 2 observations are synthetic; the detector has no calibrated distance estimate and can select an unrelated green object; HSV thresholds may require lighting-dependent tuning; validation of non-finite inputs and parameter ranges, stale-data watchdog, motion supervision, live camera and robot deployment are pending.
+Current limitations: the perception system is based on
+color segmentation and may select unrelated green objects.
+HSV thresholds may require lighting-dependent tuning.
+Bounding-box area is an image-space measurement, not
+a calibrated distance estimate. Autonomous feedback control,
+stale-data monitoring, motion supervision, broader automated
+testing and real-world hardware validation remain pending.
 
 ## Author
 
