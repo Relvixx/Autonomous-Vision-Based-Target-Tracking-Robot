@@ -54,7 +54,6 @@ def generate_launch_description():
         package='visual_target_tracking',
         executable='camera_subscriber',
         name='camera_subscriber',
-        parameters=[tracking_config],
         output='screen'
     )
 

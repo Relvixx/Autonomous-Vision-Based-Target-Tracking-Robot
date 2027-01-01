@@ -19,9 +19,6 @@ setup(
 
         ('share/' + package_name + '/worlds',
             ['worlds/first_world.sdf']),
-
-        ('share/' + package_name + '/launch',
-            ['launch/tracking.launch.py']),
         
         ('share/' + package_name + '/launch',
             ['launch/tracking.launch.py',
@@ -33,7 +30,7 @@ setup(
     zip_safe=True,
     maintainer='Rahul Chaudhari',
     maintainer_email='Relvixx89@gmail.com',
-    description='Configurable synthetic target publisher and direction-classification nodes for ROS 2.',
+    description='ROS 2 visual target detection and direction classification for a simulated mobile robot.',
     license='Apache-2.0',
     extras_require={
         'test': [
