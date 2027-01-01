@@ -166,6 +166,14 @@ velocity control and motion supervision.
 - Motion safety supervision
 - Closed-loop simulation testing
 
+
+## 10. Visual evidence
+
+![Integrated Gazebo simulation and live target detection](media/m3_live_detection.png)
+
+The screenshot demonstrates the integrated simulation
+and live visual perception pipeline.
+
 ## Author
 
 Rahul Chaudhari
