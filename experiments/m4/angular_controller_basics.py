@@ -1,10 +1,10 @@
 import math
-
+ANGULAR_DEADBAND = 0.05
 
 def calculate_angular_velocity(image_width, center_x, detected):
     kp = 0.5
     max_angular_velocity = 0.3
-    deadband = 0.05
+    deadband = ANGULAR_DEADBAND
 
     if not detected:
         return 0.0
@@ -52,29 +52,32 @@ def calculate_angular_velocity(image_width, center_x, detected):
     return angular_velocity
 
 
-# Valid observations
-print(calculate_angular_velocity(640, 160, True))
-print(calculate_angular_velocity(640, 320, True))
-print(calculate_angular_velocity(640, 480, True))
-print(calculate_angular_velocity(640, 0, False))
-print("--------------------------------------------")
-# Invalid observations
-print(calculate_angular_velocity(0, 100, True))
-print(calculate_angular_velocity(-640, 100, True))
-print(calculate_angular_velocity(640, -10, True))
-print(calculate_angular_velocity(640, 640, True))
-print(calculate_angular_velocity(640, 900, True))
-print(calculate_angular_velocity(640, float("nan"), True))
-print(calculate_angular_velocity(640, float("inf"), True))
-print("--------------------------------------------")
-print(calculate_angular_velocity(640, 0, True))
-print(calculate_angular_velocity(640, 80, True))
-print(calculate_angular_velocity(640, 560, True))
-print(calculate_angular_velocity(640, 639, True))
-print("--------------------------------------------")
-print(calculate_angular_velocity(640, 310, True))
-print(calculate_angular_velocity(640, 330, True))
-print(calculate_angular_velocity(640, 304, True))
-print(calculate_angular_velocity(640, 336, True))
-print(calculate_angular_velocity(640, 303, True))
-print(calculate_angular_velocity(640, 337, True))
+if __name__ == "__main__":
+
+    # Existing print test cases
+    # Valid observations
+    print(calculate_angular_velocity(640, 160, True))
+    print(calculate_angular_velocity(640, 320, True))
+    print(calculate_angular_velocity(640, 480, True))
+    print(calculate_angular_velocity(640, 0, False))
+    print("--------------------------------------------")
+    # Invalid observations
+    print(calculate_angular_velocity(0, 100, True))
+    print(calculate_angular_velocity(-640, 100, True))
+    print(calculate_angular_velocity(640, -10, True))
+    print(calculate_angular_velocity(640, 640, True))
+    print(calculate_angular_velocity(640, 900, True))
+    print(calculate_angular_velocity(640, float("nan"), True))
+    print(calculate_angular_velocity(640, float("inf"), True))
+    print("--------------------------------------------")
+    print(calculate_angular_velocity(640, 0, True))
+    print(calculate_angular_velocity(640, 80, True))
+    print(calculate_angular_velocity(640, 560, True))
+    print(calculate_angular_velocity(640, 639, True))
+    print("--------------------------------------------")
+    print(calculate_angular_velocity(640, 310, True))
+    print(calculate_angular_velocity(640, 330, True))
+    print(calculate_angular_velocity(640, 304, True))
+    print(calculate_angular_velocity(640, 336, True))
+    print(calculate_angular_velocity(640, 303, True))
+    print(calculate_angular_velocity(640, 337, True))
